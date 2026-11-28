@@ -98,6 +98,31 @@ input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
 [hidden]{display:none!important}
 #msg{min-height:1.3em;font-size:12px;color:var(--muted)}
 
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;background:var(--panel)}
+.tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:9px 0;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;font-stretch:78%;letter-spacing:.09em;text-transform:uppercase}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .dot{color:var(--accent)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn.sm{padding:2px 8px;font-size:12px}
+section>.btn.sm{align-self:flex-start}
+.rows{display:flex;flex-direction:column;gap:8px}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+#hist{display:block;width:100%;height:72px;background:var(--field);border:1px solid var(--line);color:var(--ink);image-rendering:pixelated}
+.gradbar{height:8px;border:1px solid var(--line);background:linear-gradient(90deg,#000,#fff)}
+.track{position:relative;height:16px;touch-action:none}
+.hd{position:absolute;top:1px;width:13px;height:13px;margin-left:-6.5px;padding:0;border:0;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%);cursor:ew-resize;touch-action:none}
+.hd::after{content:"";position:absolute;inset:4px 3px 1.5px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#888}
+.hd.k::after{background:#000}.hd.w::after{background:#fff}
+.hd:focus-visible{outline:none;background:var(--accent)}
+.vp.pick{cursor:crosshair}
+#rangeSw{display:inline-block;width:14px;height:14px;border:1px solid rgba(0,0,0,.35);vertical-align:-2px}
+#table i{cursor:pointer}
+#table i.sel{outline:2px solid var(--accent);outline-offset:1px}
+#table i.lock::before{content:"";position:absolute;right:-3px;bottom:-3px;width:6px;height:6px;background:var(--ink);border:1px solid var(--panel)}
+.tedit{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center}
+.tedit input[type=text]{font-family:var(--mono);font-size:13px}
+.tbtns{display:flex;flex-wrap:wrap;gap:6px}
+
 @media (max-width:860px){
   html,body{height:auto}
   main{display:block}
@@ -142,6 +167,71 @@ input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
   </div>
 
   <aside>
+    <div class="tabs" role="tablist" aria-label="Settings">
+      <button type="button" role="tab" data-tab="adjust">Adjust<span class="dot" id="adjDot" hidden title="Adjustments are active"> ●</span></button>
+      <button type="button" role="tab" data-tab="export">Export</button>
+    </div>
+
+    <div id="paneAdjust" hidden>
+    <section>
+      <div class="hrow">
+        <label class="chk"><input type="checkbox" id="adjOn" checked> Apply adjustments</label>
+        <button class="btn sm" id="adjReset" type="button">Reset all</button>
+      </div>
+      <p class="note">Applied after resizing and before the export settings. The left pane always shows the original.</p>
+    </section>
+
+    <section>
+      <div class="hrow"><h2>Levels</h2>
+        <span><button class="btn sm" id="lvAuto" type="button">Auto</button> <button class="btn sm" id="lvReset" type="button">Reset</button></span></div>
+      <div class="row"><label for="lvCh">Channel</label>
+        <select id="lvCh"><option value="rgb">RGB</option><option value="r">Red</option><option value="g">Green</option><option value="b">Blue</option></select></div>
+      <div>
+        <canvas id="hist" width="256" height="72" role="img" aria-label="Histogram"></canvas>
+        <div class="track" id="lvIn"></div>
+      </div>
+      <div class="trio">
+        <input type="number" id="lvIb" min="0" max="253" step="1" aria-label="Input black point">
+        <input type="number" id="lvG" min="0.1" max="9.99" step="0.01" aria-label="Midtone gamma">
+        <input type="number" id="lvIw" min="2" max="255" step="1" aria-label="Input white point">
+      </div>
+      <span class="note">Output levels</span>
+      <div>
+        <div class="gradbar"></div>
+        <div class="track" id="lvOut"></div>
+      </div>
+      <div class="trio">
+        <input type="number" id="lvOb" min="0" max="255" step="1" aria-label="Output black">
+        <span></span>
+        <input type="number" id="lvOw" min="0" max="255" step="1" aria-label="Output white">
+      </div>
+    </section>
+
+    <section>
+      <div class="hrow"><h2>Brightness / Contrast</h2><button class="btn sm" id="bcReset" type="button">Reset</button></div>
+      <div class="rows" id="bcRows"></div>
+    </section>
+
+    <section>
+      <div class="hrow"><h2>Hue / Saturation</h2><button class="btn sm" id="hsReset" type="button">Reset</button></div>
+      <div class="row"><label for="hsSel">Colours</label>
+        <select id="hsSel"><option value="master">Master (all colours)</option><option value="0">Reds</option><option value="1">Yellows</option><option value="2">Greens</option><option value="3">Cyans</option><option value="4">Blues</option><option value="5">Magentas</option></select></div>
+      <div class="rows" id="hsRows"></div>
+      <label class="chk" id="rowColorize"><input type="checkbox" id="colorize"> Colorize</label>
+      <div class="hrow">
+        <button class="btn sm" id="pick" type="button">Pick a colour from the image</button>
+        <span id="rangeBox"><i id="rangeSw"></i> <span class="note" id="rangeInfo"></span></span>
+      </div>
+      <p class="note" id="pickMsg">Master changes every colour. Choose a colour range, or pick one from the image, to change only those colours.</p>
+    </section>
+
+    <section>
+      <h2>Vibrance</h2>
+      <div class="rows" id="vibRows"></div>
+    </section>
+    </div>
+
+    <div id="paneExport">
     <section>
       <h2>Preset</h2>
       <select id="preset">
@@ -211,7 +301,17 @@ input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
     <section id="secTable">
       <h2>Colour table <span id="tableN"></span></h2>
       <div id="table"></div>
-      <p class="note">A white diamond marks a web-safe colour.</p>
+      <div class="rows" id="tblEdit" hidden>
+        <div class="row"><label for="tHex">Selected</label>
+          <div class="tedit"><input type="color" id="tColor" aria-label="Replacement colour"><input type="text" id="tHex" maxlength="7" spellcheck="false"></div></div>
+        <div class="tbtns">
+          <button class="btn sm" id="tLock" type="button">Lock</button>
+          <button class="btn sm" id="tRevert" type="button">Revert colour</button>
+          <button class="btn sm" id="tDelete" type="button">Delete</button>
+        </div>
+      </div>
+      <p class="note" id="tblNote"></p>
+      <button class="btn sm" id="tReset" type="button" hidden>Reset colour table</button>
     </section>
 
     <section>
@@ -243,6 +343,7 @@ input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
       <p class="note">Finds the highest JPEG or WebP quality, or PNG-8 colour count, that fits.</p>
       <div id="msg" role="status"></div>
     </section>
+    </div>
   </aside>
 </main>
 
@@ -268,9 +369,14 @@ const BAYER = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,3
                3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
 function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 const hex = (r, g, b) => '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1).toUpperCase();
+const ckey = c => (c[0] << 16) | (c[1] << 8) | c[2];
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ============================ PNG-8: quantise ============================ */
-// Returns {w,h,indices,palette:[[r,g,b],...],trans:boolean (index 0 is transparent),lossless}
+// Returns {w,h,indices,palette:[[r,g,b],...],meta,trans:boolean (index 0 is transparent),lossless}
+// Colour table edits: s.locks are colours always kept in the table, s.shifts replace one table colour with
+// another on output, and s.custom (set by deleting a colour) is a fixed table used instead of a generated one.
+// meta[i] is {orig, lock, to} for palette[i] (null for the transparent entry).
 function quantize(img, s) {
   const { data, width: w, height: h } = img, n = w * h;
   const [mr, mg, mb] = hexToRgb(s.matte);
@@ -318,7 +424,9 @@ function quantize(img, s) {
 
   let pal = [], lossless = false;
   const dynamic = s.reduction === 'perceptual' || s.reduction === 'selective' || s.reduction === 'adaptive';
-  if (N === 0) pal = [[0, 0, 0]];
+  const locks = s.custom ? [] : (s.locks || []), Kgen = Math.max(1, Keff - locks.length);
+  if (s.custom) pal = s.custom.map(c => c.slice());
+  else if (N === 0) pal = [[0, 0, 0]];
   else if (dynamic && exact && N <= Keff) {
     for (let j = 0; j < N; j++) pal.push([PR[j], PG[j], PB[j]]);
     lossless = true;
@@ -331,7 +439,7 @@ function quantize(img, s) {
       // Selective and Adaptive: full population weight, favouring broad areas.
       W[j] = s.reduction === 'perceptual' ? Math.sqrt(PC[j]) : PC[j];
     }
-    pal = medianCut(N, [X, Y, Z], W, PR, PG, PB, Keff, toWs);
+    pal = medianCut(N, [X, Y, Z], W, PR, PG, PB, Kgen, toWs);
     if (s.reduction === 'selective') for (const c of pal) {   // preserve web colours that are already (nearly) there
       const wr = webNear(c[0]), wg = webNear(c[1]), wb = webNear(c[2]);
       if (Math.abs(wr - c[0]) <= 4 && Math.abs(wg - c[1]) <= 4 && Math.abs(wb - c[2]) <= 4) { c[0] = wr; c[1] = wg; c[2] = wb; }
@@ -339,14 +447,14 @@ function quantize(img, s) {
   } else if (s.reduction === 'web') {
     const use = new Float64Array(216);
     for (let j = 0; j < N; j++) use[(webNear(PR[j]) / 51) * 36 + (webNear(PG[j]) / 51) * 6 + webNear(PB[j]) / 51] += PC[j];
-    const ids = [...use.keys()].filter(i => use[i] > 0).sort((a, b) => use[b] - use[a]).slice(0, Keff);
+    const ids = [...use.keys()].filter(i => use[i] > 0).sort((a, b) => use[b] - use[a]).slice(0, Kgen);
     pal = ids.map(i => [WEB[(i / 36) | 0], WEB[((i / 6) | 0) % 6], WEB[i % 6]]);
   } else if (s.reduction === 'gray') {
-    for (let i = 0; i < Keff; i++) { const v = Keff === 1 ? 128 : Math.round(i * 255 / (Keff - 1)); pal.push([v, v, v]); }
+    for (let i = 0; i < Kgen; i++) { const v = Kgen === 1 ? 128 : Math.round(i * 255 / (Kgen - 1)); pal.push([v, v, v]); }
   } else pal = hasTrans && K === 2 ? [[0, 0, 0], [255, 255, 255]] : [[0, 0, 0], [255, 255, 255]];
 
   // ---- web snap ----
-  if (s.snap > 0 && dynamic) {
+  if (s.snap > 0 && dynamic && !s.custom) {
     const tol = s.snap / 100 * 44.2;
     for (const c of pal) {
       const wr = webNear(c[0]), wg = webNear(c[1]), wb = webNear(c[2]);
@@ -356,6 +464,10 @@ function quantize(img, s) {
   { const seen = new Set(), out = [];
     for (const c of pal) { const r = clamp8(c[0]), g = clamp8(c[1]), b = clamp8(c[2]), k = (r << 16) | (g << 8) | b; if (!seen.has(k)) { seen.add(k); out.push([r, g, b]); } }
     pal = out; }
+  if (locks.length && !lossless) {   // locked colours come first and are never snapped or dropped by the count
+    const ks = new Set(locks.map(ckey));
+    pal = locks.map(c => c.slice()).concat(pal.filter(c => !ks.has(ckey(c)))).slice(0, Math.min(256 - (hasTrans ? 1 : 0), Math.max(Keff, locks.length)));
+  }
 
   // ---- map pixels ----
   const P = pal.length, px = new Float32Array(P), py = new Float32Array(P), pz = new Float32Array(P);
@@ -412,9 +524,13 @@ function quantize(img, s) {
   const remap = new Int16Array(P), off = hasTrans ? 1 : 0;
   order.forEach((o, i) => remap[o] = i + off);
   for (let i = 0; i < n; i++) idx[i] = mask[i] ? 0 : remap[idx[i]];
-  const palette = order.map(o => pal[o]); if (hasTrans) palette.unshift([mr, mg, mb]);
-  if (!palette.length) palette.push([mr, mg, mb]);
-  return { w, h, indices: idx, palette, trans: hasTrans, lossless };
+  const lk = new Set(locks.map(ckey)), sh = new Map((s.shifts || []).map(x => [ckey(x.from), x.to]));
+  let shifted = false;
+  const meta = order.map(o => { const c = pal[o], k = ckey(c), to = sh.get(k) || null; if (to) shifted = true; return { orig: c, lock: !!s.custom || lk.has(k), to }; });
+  const palette = meta.map(m => m.to || m.orig);
+  if (hasTrans) { palette.unshift([mr, mg, mb]); meta.unshift(null); }
+  if (!palette.length) { palette.push([mr, mg, mb]); meta.push(null); }
+  return { w, h, indices: idx, palette, meta, trans: hasTrans, lossless: lossless && !shifted };
 }
 
 // Weighted median cut on working-space coords, refined with a few k-means passes.
@@ -521,7 +637,7 @@ async function pngTrue(rgba, w, h, alpha) {
 /* ============================ app state ============================ */
 const $ = id => document.getElementById(id);
 const S = { format: 'png8', reduction: 'selective', colors: 64, dither: 'diffusion', amount: 88, snap: 0,
-            quality: 60, blur: 0, transparency: true, matte: '#ffffff',
+            quality: 60, blur: 0, transparency: true, matte: '#ffffff', locks: [], shifts: [], custom: null,
             cw: 0, ch: 0, ax: 1, ay: 1, sx: 1, sy: 1, lock: true, resample: 'high' };
 let src = null;        // {canvas, name, bytes, type}
 let geo = null;        // {key, canvas, img}
@@ -634,12 +750,13 @@ async function run() {
   await new Promise(r => setTimeout(r, 15));
   if (id !== runId) return;
   try {
-    const g = geometry(), t0 = performance.now(), r = await encode(S, g, () => id !== runId);
+    const g0 = geometry(), t0 = performance.now(), g = adjust(g0), r = await encode(S, g, () => id !== runId);
     if (id !== runId) return;
     result = r;
-    await paint(g, r);
+    await paint(g0, r);
     if (id !== runId) return;
     report(g, r, performance.now() - t0);
+    drawHist(g0); syncTable();
   } catch (e) { if (id !== runId) return; result = null; $('rBig').textContent = '–'; $('rSub').textContent = 'Could not encode this image: ' + e.message; console.error(e); }
 }
 
@@ -669,9 +786,12 @@ function report(g, r, ms) {
   $('rSub').textContent = d + ' · ' + (secs < 1 ? '<1' : secs.toFixed(0)) + ' s @ 1.5 Mbps · ' + ms.toFixed(0) + ' ms';
   // colour table
   const t = $('table'); t.textContent = '';
-  if (r.q) { r.q.palette.forEach((c, i) => { const e = document.createElement('i');
-      if (r.q.trans && i === 0) { e.className = 'tr'; e.title = 'Transparent'; }
-      else { e.style.background = hex(c[0], c[1], c[2]); e.title = hex(c[0], c[1], c[2]); if (isWeb(c[0], c[1], c[2])) e.className = 'web'; }
+  if (r.q) { r.q.palette.forEach((c, i) => { const e = document.createElement('i'), m = r.q.meta[i];
+      if (!m) { e.className = 'tr'; e.title = 'Transparent'; }
+      else { const h = hex(c[0], c[1], c[2]); e.style.background = h; e.dataset.k = ckey(m.orig); e.tabIndex = 0; e.setAttribute('role', 'button');
+        e.title = h + (m.to ? ' (was ' + hex(m.orig[0], m.orig[1], m.orig[2]) + ')' : '') + (m.lock ? ' · locked' : '');
+        e.setAttribute('aria-label', 'Colour ' + e.title);
+        if (isWeb(c[0], c[1], c[2])) e.classList.add('web'); if (m.lock) e.classList.add('lock'); }
       t.appendChild(e); });
     $('tableN').textContent = '· ' + r.q.palette.length; }
 }
@@ -745,13 +865,14 @@ for (const vp of VPS) {
   }, { passive: false });
 
   // double-click toggles Fit and 100% at the clicked point
-  vp.addEventListener('dblclick', e => { if (zoom === 'fit') setZoom(1, { vp, x: e.clientX, y: e.clientY }); else fitView(); });
+  vp.addEventListener('dblclick', e => { if (performance.now() - lastPick < 600) return; if (zoom === 'fit') setZoom(1, { vp, x: e.clientX, y: e.clientY }); else fitView(); });
 
   // drag to pan (mouse, pen, touch); two touches pinch to zoom
   const pts = new Map(); let pan = null, pinch = null;
   const mid = () => { const [p, q] = [...pts.values()]; return { x: (p.clientX + q.clientX) / 2, y: (p.clientY + q.clientY) / 2, d: Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY) }; };
   const startPan = e => pan = { x: e.clientX, y: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop };
   vp.addEventListener('pointerdown', e => {
+    if (picking) { e.preventDefault(); pickAt(vp, e); return; }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const r = vp.getBoundingClientRect(); if (e.clientX - r.left > vp.clientWidth || e.clientY - r.top > vp.clientHeight) return;   // on a scrollbar
     try { vp.setPointerCapture(e.pointerId); } catch (_) {}
@@ -787,13 +908,17 @@ function syncUI() {
   $('qNote').textContent = wp ? (webpNative ? "Encoded by your browser's WebP encoder." : "Encoded by the bundled libwebp encoder, because this browser cannot encode WebP itself. It is slower than a built-in encoder.")
     : "Encoded by your browser's JPEG encoder, so Progressive and Optimized switches are not available.";
   $('rowTrans').hidden = S.format === 'jpeg';
-  $('colors').disabled = $('colors_r').disabled = fixed;
+  $('colors').disabled = $('colors_r').disabled = fixed || !!S.custom;
+  $('reduction').disabled = !!S.custom;
   $('rowAmt').hidden = S.dither === 'none';
-  $('snap').disabled = $('snap_r').disabled = !['perceptual', 'selective', 'adaptive'].includes(S.reduction);
+  $('snap').disabled = $('snap_r').disabled = !['perceptual', 'selective', 'adaptive'].includes(S.reduction) || !!S.custom;
   $('transNote').textContent = S.format === 'jpeg' ? 'JPEG has no transparency. Transparent areas are filled with the matte colour.'
     : p8 ? 'PNG-8 transparency is on or off per pixel. Pixels under 50% opacity become transparent; the rest are blended with the matte.'
     : 'With transparency off, the image is flattened onto the matte colour.';
   document.querySelectorAll('#anchor button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.x === S.ax && +b.dataset.y === S.ay));
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  $('paneAdjust').hidden = tab !== 'adjust'; $('paneExport').hidden = tab !== 'export';
+  syncAdj(); syncTable();
 }
 function changed(custom = true) { if (custom) $('preset').value = ''; syncUI(); schedule(); }
 
@@ -824,8 +949,9 @@ $('resetGeo').addEventListener('click', () => { S.cw = src.canvas.width; S.ch = 
 $('fit').addEventListener('click', async () => {
   const kb = parseFloat($('target').value), msg = $('msg'); if (!(kb > 0) || !src) return;
   if (S.format === 'png24') { msg.textContent = 'PNG-24 is lossless, so it has no setting to trade for size. Switch to PNG-8, JPEG or WebP, or reduce the image size.'; return; }
-  const key = S.format === 'png8' ? 'colors' : 'quality', g = geometry(), bytes = kb * 1024;
+  const key = S.format === 'png8' ? 'colors' : 'quality', g = adjust(geometry()), bytes = kb * 1024;
   if (S.format === 'png8' && S.reduction === 'bw') { msg.textContent = 'Black & White always uses 2 colours. Pick another algorithm first.'; return; }
+  if (S.format === 'png8' && S.custom) { msg.textContent = 'The colour table is fixed because a colour was deleted. Reset the colour table first.'; return; }
   let lo = key === 'quality' ? 0 : 2, hi = key === 'quality' ? 100 : 256, best = -1;
   $('fit').disabled = true; msg.textContent = 'Searching…';
   while (lo <= hi) {
@@ -838,6 +964,239 @@ $('fit').addEventListener('click', async () => {
   S[key] = best; msg.textContent = 'Set ' + (key === 'quality' ? 'quality to ' : 'colours to ') + best + '.'; changed();
 });
 
+/* ============================ adjustments ============================
+   Applied after crop/resample and before encoding. Levels and Brightness/Contrast are folded into one lookup
+   table per channel; Hue/Saturation (master, six colour ranges, colorize) and Vibrance then run in HSL.
+   These follow Photoshop's controls, not its exact (unpublished) maths. */
+const RANGE_NAMES = ['Reds', 'Yellows', 'Greens', 'Cyans', 'Blues', 'Magentas'];
+function defaultLevels() { const c = () => ({ ib: 0, g: 1, iw: 255, ob: 0, ow: 255 }); return { rgb: c(), r: c(), g: c(), b: c() }; }
+function defaultRanges() { return RANGE_NAMES.map((_, i) => ({ c: i * 60, h: 0, s: 0, l: 0 })); }
+function defaultAdj() { return { lv: defaultLevels(), bright: 0, contrast: 0, hue: 0, sat: 0, light: 0, colorize: false, cHue: 0, cSat: 25, vib: 0, ranges: defaultRanges() }; }
+let A = defaultAdj(), adjOn = true, lvCh = 'rgb', hsSel = 'master', adjCache = null, histCache = null, picking = false, lastPick = 0, tab = 'export', tSel = null;
+
+const lvIdentity = c => c.ib === 0 && c.g === 1 && c.iw === 255 && c.ob === 0 && c.ow === 255;
+const lutActive = () => A.bright !== 0 || A.contrast !== 0 || !['rgb', 'r', 'g', 'b'].every(k => lvIdentity(A.lv[k]));
+const hslActive = () => !!(A.colorize || A.hue || A.sat || A.light || A.vib || A.ranges.some(r => r.h || r.s || r.l));
+const adjActive = () => adjOn && (lutActive() || hslActive());
+
+function levelFn(c) {   // input black/white, midtone gamma, output black/white
+  const span = Math.max(1, c.iw - c.ib), ig = 1 / c.g;
+  return v => { let t = (v - c.ib) / span; t = t < 0 ? 0 : t > 1 ? 1 : t; return c.ob + Math.pow(t, ig) * (c.ow - c.ob); };
+}
+function bcFn(b, c) {   // brightness as a midtone curve (black and white stay put); contrast as an S-curve, or a flatten toward grey when negative
+  const gam = Math.pow(2, -b / 100), p = 1 + c / 100 * 1.5, k = 1 + c / 100;
+  return v => { let t = v / 255; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    if (b) t = Math.pow(t, gam);
+    if (c > 0) t = t < .5 ? .5 * Math.pow(2 * t, p) : 1 - .5 * Math.pow(2 * (1 - t), p); else if (c < 0) t = .5 + (t - .5) * k;
+    return t * 255; };
+}
+function buildLuts() {
+  if (!lutActive()) return null;
+  const m = levelFn(A.lv.rgb), bc = bcFn(A.bright, A.contrast);
+  return ['r', 'g', 'b'].map(k => { const f = levelFn(A.lv[k]), t = new Uint8Array(256); for (let v = 0; v < 256; v++) t[v] = clamp8(bc(m(f(v)))); return t; });
+}
+function hueOf(r, g, b) {   // degrees, or -1 for a grey
+  const max = Math.max(r, g, b), c = max - Math.min(r, g, b); if (!c) return -1;
+  let h = max === r ? ((g - b) / c) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4; h *= 60; return h < 0 ? h + 360 : h;
+}
+function applyAdjust(src) {
+  const out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height), d = out.data, n = d.length;
+  const luts = buildLuts();
+  if (luts) { const [lr, lg, lb] = luts; for (let p = 0; p < n; p += 4) { d[p] = lr[d[p]]; d[p + 1] = lg[d[p + 1]]; d[p + 2] = lb[d[p + 2]]; } }
+  if (hslActive()) {
+    const col = A.colorize, mh = col ? 0 : A.hue, ms = col ? 0 : A.sat / 100, ml = A.light / 100, vib = A.vib / 100;
+    const R = col ? [] : A.ranges.filter(r => r.h || r.s || r.l), nR = R.length, ch = A.cHue, cs = A.cSat / 100;
+    for (let p = 0; p < n; p += 4) {
+      const r = d[p] / 255, g = d[p + 1] / 255, b = d[p + 2] / 255;
+      const max = r > g ? (r > b ? r : b) : (g > b ? g : b), min = r < g ? (r < b ? r : b) : (g < b ? g : b), c = max - min, l = (max + min) / 2;
+      let h = 0, s = 0;
+      if (c > 0) { s = c / (1 - Math.abs(2 * l - 1)); h = max === r ? ((g - b) / c) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4; h *= 60; if (h < 0) h += 360; }
+      let dh = mh, ds = ms, dl = ml;
+      if (col) { h = ch; s = cs; }
+      else if (nR && c > 0) {   // each range is full strength within 15° of its centre and fades out over the next 30°; near-greys are spared
+        const cw = c >= .125 ? 1 : c * 8;
+        for (let i = 0; i < nR; i++) { const q = R[i]; let dist = Math.abs(h - q.c); if (dist > 180) dist = 360 - dist;
+          if (dist < 45) { const w = (dist <= 15 ? 1 : (45 - dist) / 30) * cw; dh += w * q.h; ds += w * q.s / 100; dl += w * q.l / 100; } }
+      }
+      h += dh;
+      if (ds > 0) s = ds >= 1 ? (s > 0 ? 1 : 0) : Math.min(1, s / (1 - ds)); else if (ds < 0) s *= Math.max(0, 1 + ds);
+      if (vib) { s *= 1 + vib * (1 - s); s = s < 0 ? 0 : s > 1 ? 1 : s; }   // vibrance moves muted colours more than saturated ones
+      h = ((h % 360) + 360) % 360;
+      const C = (1 - Math.abs(2 * l - 1)) * s, hp = h / 60, X = C * (1 - Math.abs(hp % 2 - 1)), m = l - C / 2;
+      let r2, g2, b2;
+      switch (hp | 0) { case 0: r2 = C; g2 = X; b2 = 0; break; case 1: r2 = X; g2 = C; b2 = 0; break; case 2: r2 = 0; g2 = C; b2 = X; break;
+        case 3: r2 = 0; g2 = X; b2 = C; break; case 4: r2 = X; g2 = 0; b2 = C; break; default: r2 = C; g2 = 0; b2 = X; }
+      r2 += m; g2 += m; b2 += m;
+      if (dl > 0) { const k = dl > 1 ? 1 : dl; r2 += (1 - r2) * k; g2 += (1 - g2) * k; b2 += (1 - b2) * k; }
+      else if (dl < 0) { const k = Math.max(0, 1 + dl); r2 *= k; g2 *= k; b2 *= k; }
+      d[p] = r2 * 255; d[p + 1] = g2 * 255; d[p + 2] = b2 * 255;
+    }
+  }
+  return out;
+}
+function adjust(g0) {   // geometry result in, adjusted geometry result out (the same object when nothing is active)
+  if (!adjActive()) return g0;
+  const key = JSON.stringify(A);
+  if (adjCache && adjCache.g0 === g0 && adjCache.key === key) return adjCache;
+  const img = applyAdjust(g0.img), c = mk(img.width, img.height);
+  c.getContext('2d').putImageData(img, 0, 0);
+  return adjCache = { g0, key, canvas: c, img, alpha: g0.alpha };
+}
+
+/* ---------- histogram (of the image before adjustment, which is what Levels acts on) ---------- */
+function hists(g0) {
+  if (histCache && histCache.g0 === g0) return histCache;
+  const r = new Float64Array(256), g = new Float64Array(256), b = new Float64Array(256), d = g0.img.data;
+  for (let p = 0; p < d.length; p += 4) if (d[p + 3]) { r[d[p]]++; g[d[p + 1]]++; b[d[p + 2]]++; }
+  return histCache = { g0, r, g, b, rgb: r.map((v, i) => v + g[i] + b[i]) };
+}
+function drawHist(g0) {
+  const cv = $('hist'), x = cv.getContext('2d'), bins = hists(g0)[lvCh], H = cv.height;
+  let max = 0; for (let i = 1; i < 255; i++) if (bins[i] > max) max = bins[i];   // ignore the end bins so clipped areas do not flatten the rest
+  if (!max) max = Math.max(bins[0], bins[255], 1);
+  x.clearRect(0, 0, 256, H); x.fillStyle = getComputedStyle(cv).color;
+  for (let i = 0; i < 256; i++) { const hgt = Math.min(1, bins[i] / max) * H; x.fillRect(i, H - hgt, 1, hgt); }
+}
+
+/* ---------- adjust controls ---------- */
+const adjSyncs = [];
+function changedAdj() { syncAdj(); schedule(); }
+function adjSlider(host, label, min, max, get, set) {   // min/max may be functions (Colorize changes the hue and saturation ranges)
+  const id = 'adj' + adjSyncs.length, row = document.createElement('div'), lim = f => typeof f === 'function' ? f() : f;
+  row.className = 'row';
+  row.innerHTML = `<label for="${id}">${label}</label><div class="pair"><input type="range" id="${id}_r" step="1" aria-label="${label}"><input type="number" id="${id}" step="1"></div>`;
+  host.appendChild(row);
+  const els = [...row.querySelectorAll('input')];
+  const on = e => { const v = parseFloat(e.target.value); if (isNaN(v)) return; set(Math.round(clampN(v, lim(min), lim(max)))); changedAdj(); };
+  els[0].addEventListener('input', on); els[1].addEventListener('change', on);
+  adjSyncs.push(() => { for (const el of els) { el.min = lim(min); el.max = lim(max); el.value = get(); } });
+}
+function handles(el, kinds, labels, get, set) {   // draggable triangles under the histogram and the output ramp; positions are 0..255
+  const hs = kinds.map((kind, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hd ' + kind;
+    b.setAttribute('role', 'slider'); b.setAttribute('aria-label', labels[i]); b.setAttribute('aria-valuemin', 0); b.setAttribute('aria-valuemax', 255);
+    let drag = false; const stop = () => drag = false;
+    b.addEventListener('pointerdown', e => { try { b.setPointerCapture(e.pointerId); } catch (_) {} drag = true; b.focus(); e.preventDefault(); });
+    b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('lostpointercapture', stop);
+    b.addEventListener('pointermove', e => { if (!drag) return; const r = el.getBoundingClientRect(); set(i, Math.round(clampN((e.clientX - r.left) / r.width, 0, 1) * 255)); changedAdj(); });
+    b.addEventListener('keydown', e => { const dir = e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : 0; if (!dir) return;
+      e.preventDefault(); set(i, Math.round(get()[i]) + dir * (e.shiftKey ? 10 : 1)); changedAdj(); });
+    el.appendChild(b); return b; });
+  adjSyncs.push(() => get().forEach((v, i) => { hs[i].style.left = v / 255 * 100 + '%'; hs[i].setAttribute('aria-valuenow', Math.round(v)); }));
+}
+const LV = () => A.lv[lvCh];
+// The midtone handle sits between black and white: the middle is gamma 1, the black end 9.99, the white end 0.1.
+handles($('lvIn'), ['k', 'm', 'w'], ['Input black point', 'Midtone', 'Input white point'],
+  () => { const c = LV(); return [c.ib, c.ib + (c.iw - c.ib) * clampN(.5 - Math.log10(c.g) / 2, 0, 1), c.iw]; },
+  (i, v) => { const c = LV();
+    if (i === 0) c.ib = clampN(v, 0, c.iw - 2); else if (i === 2) c.iw = clampN(v, c.ib + 2, 255);
+    else c.g = +clampN(Math.pow(10, (.5 - clampN((v - c.ib) / (c.iw - c.ib), .01, .99)) * 2), .1, 9.99).toFixed(2); });
+handles($('lvOut'), ['k', 'w'], ['Output black', 'Output white'], () => [LV().ob, LV().ow], (i, v) => { LV()[i ? 'ow' : 'ob'] = clampN(v, 0, 255); });
+const lvNum = (id, fn) => $(id).addEventListener('change', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) fn(LV(), v); changedAdj(); });
+lvNum('lvIb', (c, v) => c.ib = clampN(Math.round(v), 0, c.iw - 2));
+lvNum('lvIw', (c, v) => c.iw = clampN(Math.round(v), c.ib + 2, 255));
+lvNum('lvG', (c, v) => c.g = +clampN(v, .1, 9.99).toFixed(2));
+lvNum('lvOb', (c, v) => c.ob = clampN(Math.round(v), 0, 255));
+lvNum('lvOw', (c, v) => c.ow = clampN(Math.round(v), 0, 255));
+$('lvCh').addEventListener('change', e => { lvCh = e.target.value; syncAdj(); });
+$('lvReset').addEventListener('click', () => { A.lv = defaultLevels(); changedAdj(); });
+$('lvAuto').addEventListener('click', () => {   // stretch the combined histogram, clipping 0.1% at each end; colour balance is left alone
+  if (!geo) return;
+  const bins = hists(geo).rgb, clip = bins.reduce((a, b) => a + b, 0) * .001;
+  let lo = 0, hi = 255, acc = 0;
+  for (acc = bins[0]; acc <= clip && lo < 255; acc += bins[++lo]);
+  for (acc = bins[255]; acc <= clip && hi > 0; acc += bins[--hi]);
+  A.lv = defaultLevels(); if (hi - lo >= 2) { A.lv.rgb.ib = lo; A.lv.rgb.iw = hi; }
+  lvCh = 'rgb'; changedAdj();
+});
+
+adjSlider($('bcRows'), 'Brightness', -100, 100, () => A.bright, v => A.bright = v);
+adjSlider($('bcRows'), 'Contrast', -100, 100, () => A.contrast, v => A.contrast = v);
+$('bcReset').addEventListener('click', () => { A.bright = A.contrast = 0; changedAdj(); });
+
+const hsRange = () => hsSel === 'master' ? null : A.ranges[+hsSel];
+adjSlider($('hsRows'), 'Hue', () => A.colorize ? 0 : -180, () => A.colorize ? 360 : 180,
+  () => { const r = hsRange(); return r ? r.h : A.colorize ? A.cHue : A.hue; }, v => { const r = hsRange(); if (r) r.h = v; else if (A.colorize) A.cHue = v; else A.hue = v; });
+adjSlider($('hsRows'), 'Saturation', () => A.colorize ? 0 : -100, 100,
+  () => { const r = hsRange(); return r ? r.s : A.colorize ? A.cSat : A.sat; }, v => { const r = hsRange(); if (r) r.s = v; else if (A.colorize) A.cSat = v; else A.sat = v; });
+adjSlider($('hsRows'), 'Lightness', -100, 100, () => { const r = hsRange(); return r ? r.l : A.light; }, v => { const r = hsRange(); if (r) r.l = v; else A.light = v; });
+$('hsSel').addEventListener('change', e => { hsSel = e.target.value; syncAdj(); });
+$('colorize').addEventListener('change', e => { A.colorize = e.target.checked; if (A.colorize) hsSel = 'master'; changedAdj(); });
+$('hsReset').addEventListener('click', () => { A.hue = A.sat = A.light = 0; A.colorize = false; A.cHue = 0; A.cSat = 25; A.ranges = defaultRanges(); changedAdj(); });
+adjSlider($('vibRows'), 'Vibrance', -100, 100, () => A.vib, v => A.vib = v);
+
+$('adjOn').addEventListener('change', e => { adjOn = e.target.checked; changedAdj(); });
+$('adjReset').addEventListener('click', () => { A = defaultAdj(); adjOn = true; changedAdj(); });
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; setPicking(false); syncUI(); }));
+
+// Eyedropper: the next click on either preview recentres the nearest colour range on the clicked pixel's hue.
+function setPicking(on) { picking = on; for (const v of VPS) v.classList.toggle('pick', on); $('pick').textContent = on ? 'Click the image… (Esc cancels)' : 'Pick a colour from the image'; }
+$('pick').addEventListener('click', () => setPicking(!picking));
+addEventListener('keydown', e => { if (e.key === 'Escape' && picking) setPicking(false); });
+function pickAt(vp, e) {
+  setPicking(false); lastPick = performance.now();
+  const g0 = geo, [ix, iy] = imgPoint(vp, e.clientX, e.clientY).map(Math.floor);
+  let msg = 'Click inside the image to pick a colour.';
+  if (g0 && ix >= 0 && iy >= 0 && ix < g0.img.width && iy < g0.img.height) {
+    const p = (iy * g0.img.width + ix) * 4, d = g0.img.data, L = buildLuts();
+    const r = L ? L[0][d[p]] : d[p], g = L ? L[1][d[p + 1]] : d[p + 1], b = L ? L[2][d[p + 2]] : d[p + 2], h = hueOf(r, g, b);
+    if (d[p + 3] < 128 || h < 0 || Math.max(r, g, b) - Math.min(r, g, b) < 20) msg = 'That pixel has too little colour to pick a range from. Try a more colourful area.';
+    else { const i = Math.round(h / 60) % 6; A.ranges[i].c = Math.round(h) % 360; A.colorize = false; hsSel = String(i);
+      msg = 'Picked ' + hex(r, g, b) + '. The sliders now change colours near it.'; }
+  }
+  changedAdj(); $('pickMsg').textContent = msg;
+}
+
+function syncAdj() {
+  for (const f of adjSyncs) f();
+  const c = LV();
+  $('lvCh').value = lvCh; $('lvIb').value = c.ib; $('lvG').value = c.g.toFixed(2); $('lvIw').value = c.iw; $('lvOb').value = c.ob; $('lvOw').value = c.ow;
+  $('adjOn').checked = adjOn; $('colorize').checked = A.colorize;
+  $('hsSel').value = hsSel; $('hsSel').disabled = A.colorize;
+  const r = hsRange();
+  $('rowColorize').hidden = !!r; $('rangeBox').hidden = !r;
+  if (r) { $('rangeSw').style.background = `hsl(${r.c} 85% 50%)`; $('rangeInfo').textContent = 'centred on ' + r.c + '°' + (r.c !== +hsSel * 60 ? ' (picked)' : ''); }
+  $('adjDot').hidden = !adjActive();
+  if (geo && tab === 'adjust') drawHist(geo);
+}
+
+/* ---------- colour table editing (PNG-8) ---------- */
+const tMeta = () => result && result.q ? result.q.meta.find(m => m && ckey(m.orig) === tSel) : null;
+function syncTable() {
+  const m = tSel === null ? null : tMeta(); if (!m) tSel = null;
+  document.querySelectorAll('#table i').forEach(e => e.classList.toggle('sel', tSel !== null && +e.dataset.k === tSel));
+  $('tblEdit').hidden = !m;
+  if (m) { const c = m.to || m.orig, h = hex(c[0], c[1], c[2]);
+    $('tColor').value = h.toLowerCase(); if (document.activeElement !== $('tHex')) $('tHex').value = h;
+    $('tLock').hidden = !!S.custom; $('tLock').textContent = m.lock ? 'Unlock' : 'Lock'; $('tRevert').hidden = !m.to; }
+  $('tReset').hidden = !(S.locks.length || S.shifts.length || S.custom);
+  $('tblNote').textContent = S.custom ? 'Custom table: a colour was deleted, so the algorithm and colour count are fixed until you reset the table.'
+    : 'Click a colour to change, lock or delete it. A locked colour (corner mark) is always kept. A white diamond marks a web-safe colour.';
+}
+function tSelect(e) { const k = e.target.dataset && e.target.dataset.k; if (k === undefined) return; tSel = tSel === +k ? null : +k; syncTable(); }
+$('table').addEventListener('click', tSelect);
+$('table').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tSelect(e); } });
+const dropShift = () => S.shifts = S.shifts.filter(x => ckey(x.from) !== tSel);
+function tReplace(rgb) {   // output this colour wherever the selected table colour is used; the original is locked so the edit sticks
+  const m = tMeta(); if (!m) return;
+  dropShift(); if (ckey(rgb) !== tSel) S.shifts.push({ from: m.orig.slice(), to: rgb });
+  if (!S.custom && !S.locks.some(c => ckey(c) === tSel)) S.locks.push(m.orig.slice());
+  changed(false);
+}
+$('tColor').addEventListener('input', e => tReplace(hexToRgb(e.target.value)));
+$('tHex').addEventListener('change', e => { const v = e.target.value.trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{6}$/i.test(v)) tReplace(hexToRgb(v)); else syncTable(); });
+$('tLock').addEventListener('click', () => { const m = tMeta(); if (!m) return;
+  if (m.lock) { S.locks = S.locks.filter(c => ckey(c) !== tSel); dropShift(); } else S.locks.push(m.orig.slice());
+  changed(false); });
+$('tRevert').addEventListener('click', () => { dropShift(); changed(false); });
+$('tDelete').addEventListener('click', () => {   // deleting freezes the table to its current colours minus this one; its pixels move to the nearest remaining colour
+  const all = result && result.q ? result.q.meta.filter(Boolean) : [];
+  if (!tMeta() || all.length < 2) return;
+  S.custom = all.filter(m => ckey(m.orig) !== tSel).map(m => m.orig.slice()); S.locks = []; dropShift(); tSel = null;
+  changed(false);
+});
+$('tReset').addEventListener('click', () => { S.locks = []; S.shifts = []; S.custom = null; tSel = null; changed(false); });
+
 /* ---------- open / drop / paste ---------- */
 async function load(file) {
   if (!file || !/^image\//.test(file.type)) { $('hint').textContent = 'That file is not an image this browser can read. Try a PNG, JPEG or WebP.'; return; }
@@ -849,7 +1208,8 @@ async function load(file) {
   } catch (e) { $('hint').textContent = 'Could not decode ' + (file.name || 'that image') + '. It may be damaged or in an unsupported format.'; }
 }
 function setSource(canvas, name, bytes) {
-  src = { canvas, name, bytes }; geo = null; zoom = 'fit';   // a new image starts fitted
+  src = { canvas, name, bytes }; geo = null; zoom = 'fit'; adjCache = histCache = null;
+  S.locks = []; S.shifts = []; S.custom = null; tSel = null;   // colour table edits belong to one image; adjustments carry over   // a new image starts fitted
   S.cw = canvas.width; S.ch = canvas.height; S.sx = S.sy = 1; S.ax = S.ay = 1;
   syncUI(); schedule(0);
 }

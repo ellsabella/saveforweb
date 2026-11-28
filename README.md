@@ -5,6 +5,15 @@ Images are processed in the browser and never uploaded.
 
 ## Features
 
+- **Adjust tab**, applied before export and never baked into the original:
+  - **Levels** with a histogram, black, midtone and white input points, output levels,
+    per channel (RGB, Red, Green, Blue) and Auto.
+  - **Brightness / Contrast**, **Hue / Saturation / Lightness** with Colorize, and
+    **Vibrance**.
+  - **Per-colour ranges**: the hue, saturation and lightness sliders can target only
+    Reds, Yellows, Greens, Cyans, Blues or Magentas, or a colour picked from the image.
+- **Colour table editing** for PNG-8: click a colour in the table to replace it with an
+  exact colour, lock it so it is always kept, or delete it.
 - **PNG-8** colour reduction: Perceptual, Selective, Adaptive, Restrictive (Web),
   Grayscale, Black & White, from 2 to 256 colours, with a live colour table.
 - **Dithering**: Diffusion, Pattern or Noise, with an adjustable amount, plus web snap.
@@ -27,6 +36,8 @@ images are read as their first frame only.
 
 ## Limitations
 
+- The adjustments follow Photoshop's controls but not its exact maths, which Adobe does
+  not publish, so the same slider values will not give identical results.
 - Images are decoded through the browser's 2D canvas, so output is always 8 bits per
   channel, embedded colour profiles are not preserved, and semi-transparent pixels can
   shift by a level or so. "Lossless" in the app means lossless relative to those
